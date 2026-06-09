@@ -7,9 +7,9 @@ import RunTrack from './components/game/RunTrack';
 import ResultPopup from './components/game/ResultPopup';
 import FloatingControls from './components/ui/FloatingControls';
 import ThemeToggle from './components/ui/ThemeToggle';
-import { ICONS } from './components/icons/CustomIcons';
 import { ChoiceScenario } from './data/types';
 import LangToggle from './components/game/LangToggle';
+import Image from 'next/image';
 
 type GameState = 'START' | 'PLAYING' | 'END';
 type Lang = 'EN' | 'AM';
@@ -27,7 +27,7 @@ export default function Home() {
     window.dispatchEvent(customEvent);
   };
 
-  // FIXED: State reset orchestration handler when moving back to the start menu
+  // State reset orchestration handler when moving back to the start menu
   const handleResetToMenu = (state: GameState) => {
     if (state === 'START') {
       setYelugntaScore(50); // Restore score balance index
@@ -38,26 +38,49 @@ export default function Home() {
   return (
     <div className="flex-1 min-h-screen flex flex-col items-center justify-between p-4 lg:p-10 font-sans selection:bg-amber-500 transition-colors duration-200">
       
-      {/* Persistent System Header */}
+      {/* Persistent System Header Navbar */}
       <header className="w-full max-w-7xl flex justify-between items-center py-5 border-b border-slate-200 dark:border-slate-800/60 relative z-50">
-        <div className="flex items-center gap-3">
-          <ICONS.Search className="h-5 w-5 text-amber-500" />
-          <h1 className="text-xl font-black uppercase tracking-widest hidden lg:block">
+        
+        {/* BRAND LOGO ANCHOR: Clicking this area completely resets parameters back to home */}
+        <button 
+          onClick={() => handleResetToMenu('START')}
+          className="flex items-center gap-3 text-left hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer group"
+        >
+          <div className="relative h-9 w-9 rounded-xl overflow-hidden border-2 border-slate-200 dark:border-slate-700 group-hover:border-amber-500/80 shadow-md transition-colors">
+            <Image  src="/logo.jpg" alt="Yelugnta Meter Logo"  fill priority className="object-cover"
+            /> </div>
+          <h1 className="text-lg font-black uppercase tracking-widest hidden sm:block text-slate-900 dark:text-white">
             {lang === 'AM' ? 'የሉኝታ ሜትር' : 'Yelugnta Meter'}
           </h1>
-        </div>
+        </button>
+
+        {/* CONTROLS UTILITY ROW */}
         <div className="flex items-center gap-3">
+          
+          {/* BUY ME A COFFEE (የቡና ስጦታ) LINK */}
+          <a 
+            href="https://ye-buna.com/biruktafese?ref=ye_buna"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={lang === 'AM' ? 'ቡና ግዛልኝ' : 'Buy me a Coffee'}
+            className="flex items-center gap-2 bg-amber-500/10 dark:bg-amber-500/10 border-2 border-amber-500/30 hover:border-amber-500 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 dark:hover:text-slate-950 px-3 py-1.5 rounded-2xl text-xs font-black tracking-wider transition-all duration-200 hover:shadow-[0_0_15px_rgba(245,158,11,0.35)] cursor-pointer"
+          >
+            {/* Inline Coffee Icon */}
+            <span className="text-sm">☕</span>
+            <span className="hidden md:inline font-mono">
+              {lang === 'AM' ? 'ቡና ስጠኝ' : 'BUY BUNA'}
+            </span>
+          </a>
+
           <ThemeToggle />
           <LangToggle lang={lang} setLang={setLang} />
         </div>
       </header>
 
       {/* Domain Container */}
-      {/* FIXED: Added relative z-10 index depth and forced internal layouts to allow cursor hits */}
       <main className="w-full max-w-7xl flex-1 flex flex-col justify-center items-center my-6 rounded-3xl moving-road-bg overflow-hidden pb-24 lg:pb-0 relative z-10 pointer-events-none">
         
         {gameState === 'START' && (
-          // FIXED: Wrapped element to block background mouse masks from swallowing click events
           <div className="w-full flex justify-center items-center p-4 relative z-40 pointer-events-auto">
             <CategoryMenu 
               setFilteredScenarios={setFilteredScenarios} 
@@ -69,7 +92,6 @@ export default function Home() {
         )}
 
         {gameState === 'PLAYING' && (
-          // FIXED: Ensured execution component breaks through layout wrappers cleanly
           <div className="w-full h-full relative z-40 pointer-events-auto">
             <RunTrack 
               filteredScenarios={filteredScenarios} 
