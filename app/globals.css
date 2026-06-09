@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
+/* FIXED: Using the native Tailwind v4 CSS selector parser engine */
+@variant dark (&:is(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc; /* slate-50 */
+  --foreground: #0f172a; /* slate-900 */
+}
+
+.dark {
+  --background: #030712; /* slate-950 */
+  --foreground: #f8fafc; /* slate-50 */
 }
 
 @theme inline {
@@ -12,15 +20,53 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html, body {
+    /* FIXED: Explicitly bind the root tags to your responsive design vars */
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --- Moving Road Animation Engine --- */
+@keyframes roadMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 48px; }
+}
+
+.moving-road-bg {
+  position: relative;
+  overflow: hidden;
+  color: #64748b;
+}
+
+.dark .moving-road-bg {
+  color: #1e293b;
+}
+
+.moving-road-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(to bottom, currentColor 1px, transparent 1px),
+    linear-gradient(to right, currentColor 1px, transparent 1px);
+  background-size: 100% 24px, 24px 100%;
+  opacity: 0.12;
+  animation: roadMove 0.8s linear infinite;
+  z-index: 1;
+}
+
+.dark .moving-road-bg::after {
+  opacity: 0.25;
+}
+
+.confetti-rocket {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 110;
 }
